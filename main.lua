@@ -42,7 +42,9 @@ local function RefreshEquipmentSets()
 end
 
 
--- Update one bag button.
+-- Update one bag button with a separate equipment-set icon overlay.
+
+-- Update one bag button with a clean custom border.
 local function UpdateButton(button)
     if not button or not button.GetBagID then
         return
@@ -58,20 +60,60 @@ local function UpdateButton(button)
     local icon = markedItems[bagID]
         and markedItems[bagID][slotID]
 
+    if not button.EquipmentSetMarker then
+        local marker = CreateFrame("Frame", nil, button)
+        marker:SetAllPoints(button)
+        marker:SetFrameLevel(button:GetFrameLevel() + 10)
+        marker.fill = marker:CreateTexture(nil, "BACKGROUND")
+        marker.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+        marker.fill:SetAllPoints(marker)
+        marker.fill:SetVertexColor(1, 0, 0, 0.18)
+
+        local thickness = 2
+        local inset = 2
+
+        local function MakeEdge(point, relativePoint, width, height)
+            local texture = marker:CreateTexture(nil, "OVERLAY")
+            texture:SetTexture("Interface\\Buttons\\WHITE8X8")
+            texture:SetVertexColor(1, 0, 0, 1)
+            texture:SetPoint(point, marker, relativePoint, 0, 0)
+            texture:SetSize(width, height)
+            return texture
+        end
+
+        marker.edges = {
+            MakeEdge("TOP", "TOP",  button:GetWidth() - inset * 2, thickness),
+            MakeEdge("BOTTOM", "BOTTOM", button:GetWidth() - inset * 2, thickness),
+            MakeEdge("LEFT", "LEFT", thickness, button:GetHeight() - inset * 2),
+            MakeEdge("RIGHT", "RIGHT", thickness, button:GetHeight() - inset * 2),
+        }
+
+        for _, edge in ipairs(marker.edges) do
+            edge:ClearAllPoints()
+        end
+
+        marker.edges[1]:SetPoint("TOPLEFT", marker, "TOPLEFT", inset, -inset)
+        marker.edges[1]:SetPoint("TOPRIGHT", marker, "TOPRIGHT", -inset, -inset)
+
+        marker.edges[2]:SetPoint("BOTTOMLEFT", marker, "BOTTOMLEFT", inset, inset)
+        marker.edges[2]:SetPoint("BOTTOMRIGHT", marker, "BOTTOMRIGHT", -inset, inset)
+
+        marker.edges[3]:SetPoint("TOPLEFT", marker, "TOPLEFT", inset, -inset)
+        marker.edges[3]:SetPoint("BOTTOMLEFT", marker, "BOTTOMLEFT", inset, inset)
+
+        marker.edges[4]:SetPoint("TOPRIGHT", marker, "TOPRIGHT", -inset, -inset)
+        marker.edges[4]:SetPoint("BOTTOMRIGHT", marker, "BOTTOMRIGHT", -inset, inset)
+
+        button.EquipmentSetMarker = marker
+    end
+
     if icon then
-        button:SetHighlightTexture(icon)
-
-        if button.IconBorder then
-            button.IconBorder:SetVertexColor(1, 0, 0)
-        end
+        button.EquipmentSetMarker:Show()
     else
-        button:SetHighlightTexture(DEFAULT_HIGHLIGHT)
-
-        if button.IconBorder then
-            button.IconBorder:SetVertexColor(1, 1, 1)
-        end
+        button.EquipmentSetMarker:Hide()
     end
 end
+
 
 -- Update every button in a bag frame.
 local function UpdateFrame(frame)
