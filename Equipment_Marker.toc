@@ -1,6 +1,7 @@
-## Interface: 50400
+## Interface: 16001
 ## Title: Equipment Marker
+## Notes: Highlights items belonging to equipment sets.
 ## Author: Evilsharpshoot
-## Version: 0.1.3
+## Version: 1.0
 
 main.lua
